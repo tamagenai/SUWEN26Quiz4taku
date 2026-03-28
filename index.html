@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="ja" class="no-js">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中国語学習の旅</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
+  <style>
+    /* CSS Variables for a more maintainable theme */
+    :root {
+      /* より落ち着いた、透明感のある色合いに調整 */
+      --primary-red: #B22222; /* より深みのある赤 */
+      --primary-gold: #DAA520; /* 落ち着いた金 */
+      --secondary-green: #2E8B57; /* 落ち着いた翡翠色 */
+      --secondary-blue: #4169E1; /* ロイヤルブルーに近い落ち着いた青 */
+      --text-dark: #333333;
+      --text-light: #F0F2F5;
+      --bg-light: #F8F8F8; /* 背景を少しだけ暗く */
+      --bg-dark: #2C3E50;
+      --border-light: #E8E8E8; /* ボーダー色を少し柔らかく */
+      --shadow-color: rgba(0, 0, 0, 0.08); /* シャドウをより柔らかく */
+      --correct-color: var(--secondary-green);
+      --incorrect-color: var(--primary-red);
+      --info-color: #1a7e91; /* 情報ボタンの色も調整 */
+
+      /* New gradient colors for quiz list buttons - 透明感を出し、彩度を調整 */
+      --btn-gradient-1: linear-gradient(135deg, rgba(255, 123, 123, 0.8), rgba(255, 76, 76, 0.8)); /* Red tone */
+      --btn-gradient-2: linear-gradient(135deg, rgba(109, 213, 237, 0.8), rgba(33, 147, 176, 0.8)); /* Blue tone */
+      --btn-gradient-3: linear-gradient(135deg, rgba(129, 244, 158, 0.8), rgba(86, 171, 47, 0.8)); /* Green tone */
+      --btn-gradient-4: linear-gradient(135deg, rgba(255, 195, 113, 0.8), rgba(255, 95, 109, 0.8)); /* Orange/Pink tone */
+      --btn-gradient-5: linear-gradient(135deg, rgba(164, 198, 57, 0.8), rgba(107, 142, 35, 0.8)); /* Olive Green tone */
+      --btn-gradient-6: linear-gradient(135deg, rgba(218, 165, 32, 0.8), rgba(184, 134, 11, 0.8)); /* Darker Gold tone */
+    }
+
+    /* Base Styles */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #eaf2f5 0%, #e0e6eb 100%); /* より柔らかい背景グラデーション */
+      color: var(--text-dark);
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* Background pattern - Abstract Chinese landscape/clouds */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('data:image/svg+xml;utf8,<svg width="100%" height="100%" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><filter id="f1" x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" result="noise"/><feDiffuseLighting in="noise" lighting-color="%23A9D9D9" surfaceScale="5" result="light"><feDistantLight azimuth="225" elevation="45"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="light" operator="arithmetic" k1="1" k2="0" k3="0" k4="0"/></filter></defs><rect width="100%" height="100%" fill="%23F0F2F5"/><circle cx="20" cy="80" r="15" fill="%23E6F0F0" filter="url(%23f1)" opacity="0.4"/><circle cx="80" cy="20" r="18" fill="%23E6F0F0" filter="url(%23f1)" opacity="0.3"/><circle cx="50" cy="50" r="12" fill="%23E6F0F0" filter="url(%23f1)" opacity="0.5"/><path d="M0,70 Q25,50 50,70 T100,70 L100,100 L0,100 Z" fill="%23D9E8F0" opacity="0.7"/><path d="M0,80 Q25,60 50,80 T100,80 L100,100 L0,100 Z" fill="%23C2D7E0" opacity="0.6"/></svg>');
+      background-size: cover;
+      opacity: 0.2; /* 背景の透明度をさらに下げる */
+      z-index: -1;
+    }
+
+    /* App Container */
+    #app-container {
+      background-color: #fff;
+      border-radius: 20px;
+      box-shadow: 0 6px 25px var(--shadow-color); /* シャドウを柔らかく */
+      width: 100%;
+      max-width: 680px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(0);
+      transition: transform 0.6s ease-out, box-shadow 0.6s ease-out;
+      margin: 20px;
+    }
+    #app-container.modal-open {
+      transform: translateY(-20px) scale(0.98);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* モーダルオープン時のシャドウも調整 */
+    }
+
+    /* Header */
+    #header {
+      background: linear-gradient(45deg, var(--primary-red), #D84E4E); /* ヘッダーのグラデーションも調整 */
+      color: white;
+      padding: 1.8rem 1rem;
+      text-align: center;
+      position: relative;
+      border-bottom: 3px solid var(--primary-gold);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); /* ヘッダーのシャドウも調整 */
+    }
+    #header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      font-family: 'Zhi Mang Xing', cursive;
+      letter-spacing: 2px;
+      position: relative;
+      display: inline-block;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.2); /* テキストシャドウも柔らかく */
+    }
+    #header h1::before, #header h1::after {
+      content: '';
+      position: absolute;
+      width: 40px;
+      height: 3px;
+      background-color: var(--primary-gold);
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    #header h1::before { left: -50px; }
+    #header h1::after { right: -50px; }
+
+    /* Home Button */
+    #home-btn {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.15); /* 透明度を上げる */
+      border: 1px solid rgba(255, 255, 255, 0.3); /* ボーダーも透明感を出す */
+      color: white;
+      padding: 0.4rem 0.9rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    #home-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); /* ホバー時のシャドウも調整 */
+    }
+    #home-btn::before { content: '🏠'; }
+
+    /* Loading Screen */
+    #loading {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255,255,255,0.9); /* 少しだけ透明に */
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      transition: opacity 0.3s ease-in-out;
+    }
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid var(--primary-red);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 1.5rem;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    #loading-text {
+      color: var(--text-dark);
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+
+    /* Menu Content (Quiz List) */
+    #menu-content {
+      padding: 2.5rem;
+      flex-grow: 1;
+      overflow-y: auto;
+      background-color: var(--bg-light);
+    }
+    #quiz-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .quiz-list-btn {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* シャドウを柔らかく */
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 140px;
+
+      /* グラデーション背景をデフォルトとして設定 */
+      background: var(--btn-gradient-1);
+    }
+    /* ボタンごとに異なるグラデーションを適用 */
+    .quiz-list-btn:nth-child(2n) { background: var(--btn-gradient-2); }
+    .quiz-list-btn:nth-child(3n) { background: var(--btn-gradient-3); }
+    .quiz-list-btn:nth-child(4n) { background: var(--btn-gradient-4); }
+    .quiz-list-btn:nth-child(5n) { background: var(--btn-gradient-5); }
+    .quiz-list-btn:nth-child(6n) { background: var(--btn-gradient-6); }
+    /* 7番目以降も繰り返すように調整 (CSS変数が足りない場合はここで繰り返す) */
+    .quiz-list-btn:nth-child(7n) { background: var(--btn-gradient-1); }
+    .quiz-list-btn:nth-child(8n) { background: var(--btn-gradient-2); }
+
+
+    .quiz-list-btn:hover {
+      transform: translateY(-6px) scale(1.02); /* ホバー時の浮き上がりを調整 */
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); /* ホバー時のシャドウも柔らかく */
+      filter: brightness(1.05); /* 少しだけ明るく */
+    }
+
+    .quiz-list-btn .icon {
+      font-size: 2.8rem;
+      margin-bottom: 0.6rem;
+      color: rgba(255, 255, 255, 0.95); /* アイコンの色も少し調整 */
+      text-shadow: 0 1px 3px rgba(0,0,0,0.2); /* テキストシャドウも柔らかく */
+    }
+
+    /* Quiz Interface */
+    #quiz-interface {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-light);
+    }
+    #progress-bar-container {
+      width: 100%;
+      height: 10px;
+      background: linear-gradient(to right, #eaf2f5, #e0e6eb); /* プログレスバー背景も調整 */
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08); /* シャドウを柔らかく */
+    }
+    #progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(45deg, var(--primary-red), var(--primary-gold)); /* グラデーションを維持 */
+      border-radius: 0 5px 5px 0;
+      transition: width 0.4s ease-out;
+    }
+
+    #main-content {
+      padding: 2rem 2.5rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #info-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+    #progress-text {
+      color: #6c757d;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+    #resource-buttons-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .resource-btn {
+      background-color: var(--info-color);
+      color: white;
+      border: none;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s ease, transform 0.2s ease;
+      text-decoration: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1); /* シャドウを柔らかく */
+    }
+    .resource-btn:hover {
+      background-color: #1a7e91;
+      transform: translateY(-1px);
+    }
+    .resource-btn.video::before { content: '🎥'; }
+    .resource-btn.document::before { content: '📄'; }
+    .resource-btn.link::before { content: '🔗'; }
+
+
+    #question {
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
+      line-height: 1.7;
+      font-weight: bold;
+      color: var(--text-dark);
+      text-align: center;
+      background-color: #FDFDFD;
+      padding: 1.5rem;
+      border-radius: 15px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.05); /* シャドウを柔らかく */
+      border: 1px solid var(--border-light);
+    }
+    .btn-grid {
+      display: grid;
+      gap: 1rem;
+    }
+    .btn {
+      background-color: white;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 1.2rem;
+      font-size: 1.1rem;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04); /* シャドウを柔らかく */
+      transition: all 0.3s ease;
+      color: var(--text-dark);
+      font-weight: 500;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--primary-red);
+      background-color: #FFFAFA; /* ホバー時の背景色をより柔らかく */
+      transform: translateY(-2px); /* 浮き上がりを調整 */
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); /* ホバー時のシャドウも柔らかく */
+    }
+    .btn.correct {
+      background-color: var(--correct-color);
+      color: white;
+      border-color: var(--correct-color);
+      transform: scale(1.01); /* アニメーションのスケールを調整 */
+      box-shadow: 0 2px 10px rgba(46,139,87,0.2); /* シャドウを柔らかく */
+      animation: flashGreen 0.5s forwards;
+    }
+    .btn.incorrect {
+      background-color: var(--incorrect-color);
+      color: white;
+      border-color: var(--incorrect-color);
+      box-shadow: 0 2px 10px rgba(178,34,34,0.2); /* シャドウを柔らかく */
+      animation: shake 0.5s forwards;
+    }
+    .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.7; /* 透明度を上げる */
+    }
+
+    @keyframes flashGreen {
+        0% { background-color: var(--correct-color); transform: scale(1); }
+        50% { background-color: #8af0b7; transform: scale(1.02); } /* Lighten color for effect */
+        100% { background-color: var(--correct-color); transform: scale(1.01); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-3px); } /* 揺れ幅を小さく */
+      40%, 80% { transform: translateX(3px); }
+    }
+
+
+    #result-container {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background-color: #FDFDFD;
+      border-radius: 15px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 1px 8px rgba(0,0,0,0.05); /* シャドウを柔らかく */
+      text-align: center;
+      min-height: 120px;
+    }
+    #result-title {
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    #result-title.correct::before { content: '🎉'; font-size: 1.5em; }
+    #result-title.incorrect::before { content: '🤔'; font-size: 1.5em; }
+    #rationale-text {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      color: #555;
+    }
+
+    #controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+      gap: 1rem;
+      flex-shrink: 0;
+      padding-bottom: 1rem;
+    }
+    .control-btn {
+      background: linear-gradient(45deg, var(--primary-red), #D84E4E); /* ボタンのグラデーションも調整 */
+      color: white;
+      padding: 0.8rem 1.8rem;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 1.05rem;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15); /* シャドウを柔らかく */
+    }
+    .control-btn.secondary {
+        background: linear-gradient(45deg, var(--secondary-blue), #66A3D2); /* セカンダリーボタンも調整 */
+    }
+    .control-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2); /* ホバー時のシャドウも調整 */
+      opacity: 0.95;
+    }
+    .control-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    /* Modal */
+    #modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6); /* モーダルの背景を少し明るく */
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #modal-content {
+      background: white;
+      width: 95%;
+      max-width: 900px;
+      height: 85%;
+      border-radius: 20px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4); /* シャドウを柔らかく */
+      transform: scale(0.9);
+      transition: transform 0.4s ease;
+    }
+    #modal-overlay.active #modal-content {
+      transform: scale(1);
+    }
+    #modal-header {
+      padding: 15px 25px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, #fbfbfb, #f0f3f6); /* モーダルヘッダー背景も調整 */
+      border-radius: 20px 20px 0 0;
+    }
+    #modal-title {
+      font-weight: bold;
+      margin: 0;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 1.2rem;
+      color: var(--text-dark);
+    }
+    .modal-header-btns {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    #modal-external-link {
+      text-decoration: none;
+      color: var(--secondary-blue);
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: bold;
+      transition: color 0.2s ease;
+    }
+    #modal-external-link:hover {
+      color: #2F638A;
+      text-decoration: underline;
+    }
+    #modal-close-btn {
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: #666;
+      padding: 0 5px;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    #modal-close-btn:hover {
+      transform: rotate(90deg);
+      color: var(--primary-red);
+    }
+    #modal-body {
+      flex: 1;
+      padding: 0;
+      overflow: hidden;
+      background: #000;
+      position: relative;
+      border-radius: 0 0 20px 20px;
+    }
+    #modal-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Final Result */
+    #final-result-container {
+      padding: 3rem 2rem;
+      text-align: center;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background-color: var(--bg-light);
+    }
+    #final-result-container h2 {
+      font-size: 2.5rem;
+      color: var(--primary-red);
+      margin-bottom: 1.5rem;
+      font-family: 'Zhi Mang Xing', cursive;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.1); /* シャドウを柔らかく */
+    }
+    #final-result-container p {
+      font-size: 1.5rem;
+      color: var(--text-dark);
+      margin-bottom: 2.5rem;
+      font-weight: bold;
+    }
+    #score {
+      font-size: 2em;
+      color: var(--secondary-green);
+      animation: scorePop 0.6s ease-out;
+      display: inline-block;
+      min-width: 40px;
+    }
+    @keyframes scorePop {
+        0% { transform: scale(0.5); opacity: 0; }
+        70% { transform: scale(1.1); opacity: 1; }
+        100% { transform: scale(1); }
+    }
+
+    #total-final {
+        color: #888;
+        font-size: 0.8em;
+    }
+
+    #final-result-container div {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin-top: 2rem;
+    }
+    #restart-btn {
+        background: linear-gradient(45deg, var(--secondary-green), #5CB85C);
+    }
+    #restart-btn:hover {
+        background: linear-gradient(45deg, #5CB85C, var(--secondary-green));
+    }
+    #back-to-menu-btn {
+        background: linear-gradient(45deg, var(--secondary-blue), #66A3D2);
+    }
+    #back-to-menu-btn:hover {
+        background: linear-gradient(45deg, #66A3D2, var(--secondary-blue));
+    }
+
+
+    /* Utility Classes */
+    .hide { display: none !important; }
+    .animated { animation: fadeIn 0.8s ease-out forwards; }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+      body {
+        padding: 0;
+      }
+      #app-container {
+        border-radius: 0;
+        min-height: 100vh;
+        max-width: 100%;
+        box-shadow: none;
+        margin: 0;
+      }
+      #header {
+        padding: 1.2rem 1rem;
+      }
+      #header h1 {
+        font-size: 1.6rem;
+      }
+      #header h1::before, #header h1::after {
+        width: 25px;
+        left: -35px;
+        right: -35px;
+      }
+      #menu-content, #main-content, #final-result-container {
+        padding: 1rem;
+      }
+      #quiz-list {
+        grid-template-columns: 1fr;
+      }
+      #question {
+        font-size: 1.3rem;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .btn {
+        font-size: 1rem;
+        padding: 1rem;
+      }
+      #info-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+      }
+      #progress-text {
+        order: -1;
+        width: 100%;
+        text-align: right;
+      }
+      #resource-buttons-container {
+        justify-content: flex-start;
+        width: 100%;
+      }
+      .resource-btn {
+        font-size: 0.8rem;
+        padding: 0.3rem 0.8rem;
+      }
+      #result-container {
+        margin-top: 1.5rem;
+        padding: 1rem;
+      }
+      #result-title {
+        font-size: 1.5rem;
+      }
+      #rationale-text {
+        font-size: 1rem;
+      }
+      #controls {
+        flex-direction: column;
+        gap: 0.8rem;
+        margin-top: 1.5rem;
+      }
+      .control-btn {
+        width: 100%;
+        padding: 0.7rem 1.5rem;
+        font-size: 1rem;
+      }
+      #final-result-container h2 {
+        font-size: 2rem;
+      }
+      #final-result-container p {
+        font-size: 1.3rem;
+      }
+      #score {
+        font-size: 1.8em;
+      }
+      #modal-content {
+        width: 98%;
+        height: 95%;
+      }
+      #modal-title {
+        font-size: 1rem;
+      }
+      .modal-header-btns {
+        gap: 10px;
+      }
+      #modal-external-link {
+        font-size: 0.85rem;
+      }
+    }
+
+    /* iPad (Tablet) 向けの調整 (769px - 1024px くらい) */
+    @media (min-width: 769px) and (max-width: 1024px) {
+        #app-container {
+            margin: 40px auto;
+            border-radius: 15px;
+            max-width: 700px;
+        }
+        #menu-content, #main-content, #final-result-container {
+            padding: 1.8rem 2rem;
+        }
+        #quiz-list {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        #question {
+            font-size: 1.4rem;
+        }
+        .btn {
+            font-size: 1.05rem;
+        }
+        #controls {
+            flex-direction: row;
+            justify-content: space-between;
+        }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app-container">
+    <div id="header">
+      <button id="home-btn" class="hide">一覧へ</button>
+      <h1 id="header-title">クイズ一覧</h1>
+    </div>
+
+    <div id="loading">
+      <div class="spinner"></div>
+      <p id="loading-text">データを読み込み中...</p>
+    </div>
+
+    <div id="menu-content">
+      <div id="quiz-list"></div>
+    </div>
+
+    <div id="quiz-interface" class="hide">
+      <div id="progress-bar-container">
+        <div id="progress-bar"></div>
+      </div>
+      <div id="main-content">
+        <div id="info-header">
+          <div id="resource-buttons-container"></div>
+          <div id="progress-text">
+            問題 <span id="question-number"></span> / <span id="total-questions"></span>
+          </div>
+        </div>
+
+        <h2 id="question"></h2>
+        <div id="answer-buttons" class="btn-grid"></div>
+        
+        <div id="result-container" class="hide">
+          <h3 id="result-title"></h3>
+          <p id="rationale-text"></p>
+        </div>
+
+        <div id="controls">
+          <button id="hint-btn" class="control-btn secondary">ヒントを見る</button>
+          <button id="next-btn" class="control-btn hide">次の問題へ</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="final-result-container" class="hide">
+      <h2>中国語の旅、素晴らしい成果！</h2>
+      <p>あなたのスコア: <span id="score"></span> / <span id="total-final"></span></p>
+      <div>
+        <button id="restart-btn" class="control-btn">もう一度挑戦する</button>
+        <button id="back-to-menu-btn" class="control-btn secondary">クイズ一覧へ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル -->
+  <div id="modal-overlay">
+    <div id="modal-content">
+      <div id="modal-header">
+        <span id="modal-title">参考資料</span>
+        <div class="modal-header-btns">
+          <a id="modal-external-link" href="#" target="_blank" rel="noopener noreferrer">
+            ↗ 別タブで開く
+          </a>
+          <button id="modal-close-btn">×</button>
+        </div>
+      </div>
+      <div id="modal-body">
+        <iframe id="modal-iframe" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ★★★ ここにGASのウェブアプリURLを貼り付けてください ★★★
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxVVRHmQIDIjfyFzUJTmyEe4CeJ4Gk8m4hlUTsOEjIF8UNn34TRBO4lPhdzhuIbHIE/exec"; 
+
+    // DOM要素
+    const loadingEl = document.getElementById('loading');
+    const loadingText = document.getElementById('loading-text');
+    const menuContent = document.getElementById('menu-content');
+    const quizListEl = document.getElementById('quiz-list');
+    const quizInterface = document.getElementById('quiz-interface');
+    const headerTitle = document.getElementById('header-title');
+    const homeBtn = document.getElementById('home-btn');
+    const appContainer = document.getElementById('app-container'); // Added for modal styling
+
+    const questionEl = document.getElementById('question');
+    const answerButtonsEl = document.getElementById('answer-buttons');
+    const nextBtn = document.getElementById('next-btn');
+    const hintBtn = document.getElementById('hint-btn');
+    const resultContainer = document.getElementById('result-container');
+    const resultTitleEl = document.getElementById('result-title');
+    const rationaleTextEl = document.getElementById('rationale-text');
+    const questionNumberEl = document.getElementById('question-number');
+    const totalQuestionsEl = document.getElementById('total-questions');
+    const progressBar = document.getElementById('progress-bar');
+    
+    const resourceButtonsContainer = document.getElementById('resource-buttons-container');
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalIframe = document.getElementById('modal-iframe');
+    const modalTitle = document.getElementById('modal-title');
+    const modalExternalLink = document.getElementById('modal-external-link');
+
+    const finalResultContainer = document.getElementById('final-result-container');
+    const scoreEl = document.getElementById('score');
+    const totalFinalEl = document.getElementById('total-final');
+    const restartBtn = document.getElementById('restart-btn');
+    const backToMenuBtn = document.getElementById('back-to-menu-btn');
+
+    let currentQuestions = [];
+    let currentResources = [];
+    let currentQuizIndex = 0;
+    let score = 0;
+    let quizSheetName = ''; // To store the current quiz's sheet name
+
+    // --- 初期化 ---
+    document.documentElement.classList.remove('no-js');
+    document.documentElement.classList.add('js');
+    
+    // Service Workerの登録解除は変更なし
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        for(let registration of registrations) {
+          registration.unregister();
+        }
+      });
+    }
+    
+    fetchSheetList();
+
+    // --- API通信 ---
+
+    async function fetchSheetList() {
+      showLoading('クイズ一覧を取得中...');
+      try {
+        const response = await fetch(GAS_API_URL);
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+          renderQuizList(data.sheets);
+        } else {
+          alert('エラー: ' + data.message);
+        }
+      } catch (error) {
+        console.error(error);
+        alert('通信エラーが発生しました。');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function fetchQuizData(sheetName) {
+      showLoading(`${sheetName} を読み込み中...`);
+      try {
+        const url = `${GAS_API_URL}?action=getQuiz&sheetName=${encodeURIComponent(sheetName)}`;
+        const response = await fetch(url);
+        const json = await response.json();
+
+        if (json.status === 'success') {
+          let questions = [];
+          if (Array.isArray(json.data)) {
+            questions = json.data;
+          } else if (json.data.quiz && Array.isArray(json.data.quiz)) {
+            questions = json.data.quiz;
+          } else {
+            throw new Error('データの形式が不明です');
+          }
+          
+          const resources = json.resources || [];
+          startQuiz(questions, resources, sheetName);
+        } else {
+          alert('エラー: ' + json.message);
+          showMenu();
+        }
+      } catch (error) {
+        console.error(error);
+        alert('クイズデータの読み込みに失敗しました。');
+        showMenu();
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // --- 画面遷移 ---
+
+    function renderQuizList(sheets) {
+      quizListEl.innerHTML = '';
+      if (sheets.length === 0) {
+        quizListEl.innerHTML = '<p style="text-align: center; color: #666; font-size: 1.1rem; margin-top: 3rem;">クイズが見つかりません。<br>Google Spreadsheetにシートを作成して、A1セルにJSON形式のクイズデータを入れてください。</p>';
+        return;
+      }
+
+      sheets.forEach(sheetName => {
+        const btn = document.createElement('button');
+        btn.classList.add('quiz-list-btn');
+
+        // アイコンを決定
+        let icon = '💡'; // Default icon
+        if (sheetName.includes('単語')) icon = '📚';
+        else if (sheetName.includes('文法')) icon = '📝';
+        else if (sheetName.includes('文化')) icon = '🇨🇳';
+        else if (sheetName.includes('会話')) icon = '🗣️';
+        else if (sheetName.includes('挑戦')) icon = '🏆';
+        else if (sheetName.includes('第')) { // "第1課"のような場合に電球アイコン
+            icon = '💡';
+        }
+        
+        // プログレスバーとステータスタグを削除し、アイコンとタイトルのみにする
+        btn.innerHTML = `<span class="icon">${icon}</span><span>${sheetName}</span>`;
+
+        btn.addEventListener('click', () => fetchQuizData(sheetName));
+        quizListEl.appendChild(btn);
+      });
+      showMenu();
+    }
+
+    function showMenu() {
+      menuContent.classList.remove('hide');
+      quizInterface.classList.add('hide');
+      finalResultContainer.classList.add('hide');
+      homeBtn.classList.add('hide');
+      headerTitle.innerText = 'クイズ一覧';
+      headerTitle.style.fontFamily = `'Zhi Mang Xing', cursive`; // Menu title style
+      headerTitle.innerHTML = `<h1>クイズ一覧</h1>`; // Re-add decorations
+    }
+
+    function showLoading(msg) {
+      loadingText.innerText = msg;
+      loadingEl.classList.remove('hide');
+    }
+
+    function hideLoading() {
+      loadingEl.classList.add('hide');
+    }
+
+    // --- クイズロジック ---
+
+    function startQuiz(questions, resources, title) {
+      currentQuestions = questions;
+      currentResources = resources;
+      quizSheetName = title; // Store the sheet name
+      
+      currentQuestions.sort(() => Math.random() - 0.5); // Shuffle questions
+      
+      currentQuizIndex = 0;
+      score = 0;
+      
+      menuContent.classList.add('hide');
+      finalResultContainer.classList.add('hide');
+      quizInterface.classList.remove('hide');
+      homeBtn.classList.remove('hide');
+      headerTitle.innerText = title; // Use the actual quiz title
+      headerTitle.style.fontFamily = `'Noto Sans JP', sans-serif`; // Quiz title style
+      headerTitle.innerHTML = `<h1>${title}</h1>`; // Reset decorations
+      
+      totalQuestionsEl.innerText = currentQuestions.length;
+      
+      renderResourceButtons();
+      showQuestion();
+    }
+
+    function renderResourceButtons() {
+      resourceButtonsContainer.innerHTML = '';
+      if (currentResources.length === 0) return;
+
+      currentResources.forEach(res => {
+        const btn = document.createElement('button');
+        btn.innerText = res.name;
+        btn.classList.add('resource-btn');
+        // Determine icon based on URL content
+        if (res.url.includes('youtube.com') || res.url.includes('youtu.be')) {
+            btn.classList.add('video');
+        } else if (res.url.includes('.pdf') || res.url.includes('drive.google.com') && !res.url.includes('view')) { // Heuristic for documents
+            btn.classList.add('document');
+        } else {
+            btn.classList.add('link');
+        }
+        btn.addEventListener('click', () => openModal(res.name, res.url));
+        resourceButtonsContainer.appendChild(btn);
+      });
+    }
+
+    // --- モーダル制御（URL変換ロジック） ---
+
+    function openModal(name, url) {
+      modalTitle.innerText = name;
+      modalExternalLink.href = url; // 別タブ用のリンクを設定
+      
+      let embedUrl = url;
+
+      // 1. Google Drive
+      if (url.includes('drive.google.com') && url.includes('/view')) {
+        embedUrl = url.replace('/view', '/preview');
+      }
+      // 2. YouTube (youtu.be または ...)
+      else if (url.includes('youtube.com') || url.includes('youtu.be')) {
+        const videoId = extractYouTubeId(url);
+        if (videoId) {
+          embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1`; // Autoplay added
+        }
+      }
+      // 3. その他のWebサイトはそのまま表示（表示できない場合は別タブボタンを使ってもらう）
+
+      modalIframe.src = embedUrl;
+      modalOverlay.classList.add('active');
+      appContainer.classList.add('modal-open'); // Apply blur/scale effect to main app
+    }
+
+    // YouTube ID抽出ヘルパー関数
+    function extractYouTubeId(url) {
+      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+      const match = url.match(regExp);
+      return (match && match[2].length === 11) ? match[2] : null;
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove('active');
+      modalIframe.src = ""; // Stop video playback
+      appContainer.classList.remove('modal-open');
+    }
+
+    modalCloseBtn.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+
+    // --- クイズ進行 ---
+
+    function showQuestion() {
+      resetState();
+      updateProgressBar();
+
+      const currentQuiz = currentQuestions[currentQuizIndex];
+      questionNumberEl.innerText = currentQuizIndex + 1;
+      questionEl.innerText = currentQuiz.question;
+      questionEl.classList.add('animated');
+      
+      // Shuffle answer options for variety
+      const shuffledOptions = [...currentQuiz.answerOptions].sort(() => Math.random() - 0.5);
+
+      shuffledOptions.forEach(answer => {
+        const button = document.createElement('button');
+        button.innerText = answer.text;
+        button.classList.add('btn', 'animated');
+        if (answer.isCorrect) button.dataset.correct = answer.isCorrect;
+        button.dataset.rationale = answer.rationale || "";
+        button.addEventListener('click', selectAnswer);
+        answerButtonsEl.appendChild(button);
+      });
+    }
+
+    function resetState() {
+      nextBtn.classList.add('hide');
+      nextBtn.innerText = '次の問題へ';
+      hintBtn.classList.remove('hide'); // Ensure hint button is visible
+      resultContainer.classList.add('hide');
+      resultTitleEl.classList.remove('correct', 'incorrect'); // Clear result title styling
+      while (answerButtonsEl.firstChild) {
+        answerButtonsEl.removeChild(answerButtonsEl.firstChild);
+      }
+      questionEl.classList.remove('animated'); // Remove to re-add on next question
+    }
+
+    function selectAnswer(e) {
+      const selectedBtn = e.target;
+      const isCorrect = selectedBtn.dataset.correct === 'true';
+      const rationale = selectedBtn.dataset.rationale;
+
+      if (isCorrect) {
+        score++;
+        resultTitleEl.innerText = '正解！ 🎉';
+        resultTitleEl.style.color = 'var(--correct-color)';
+        resultTitleEl.classList.add('correct');
+      } else {
+        resultTitleEl.innerText = '不正解... 🤔';
+        resultTitleEl.style.color = 'var(--incorrect-color)';
+        resultTitleEl.classList.add('incorrect');
+      }
+      
+      rationaleTextEl.innerText = rationale;
+      resultContainer.classList.remove('hide');
+      resultContainer.classList.add('animated');
+      hintBtn.classList.add('hide'); // Hide hint after answering
+
+      Array.from(answerButtonsEl.children).forEach(button => {
+        setStatusClass(button, button.dataset.correct === 'true');
+        button.disabled = true; // Disable all buttons after selection
+      });
+
+      if (currentQuestions.length > currentQuizIndex + 1) {
+        nextBtn.classList.remove('hide');
+      } else {
+        nextBtn.innerText = '結果を見る';
+        nextBtn.classList.remove('hide');
+      }
+    }
+
+    function setStatusClass(element, correct) {
+      element.classList.remove('correct', 'incorrect');
+      if (correct) {
+        element.classList.add('correct');
+      } else {
+        element.classList.add('incorrect');
+      }
+    }
+
+    function updateProgressBar() {
+      const progressPercent = ((currentQuizIndex) / currentQuestions.length) * 100; // currentQuizIndex starts from 0
+      progressBar.style.width = `${progressPercent}%`;
+    }
+
+    hintBtn.addEventListener('click', () => {
+      const currentQuiz = currentQuestions[currentQuizIndex];
+      resultTitleEl.innerText = 'ヒント';
+      resultTitleEl.style.color = 'var(--text-dark)';
+      resultTitleEl.classList.remove('correct', 'incorrect');
+      rationaleTextEl.innerText = currentQuiz.hint || "ヒントはありません。";
+      resultContainer.classList.remove('hide');
+      resultContainer.classList.add('animated');
+      hintBtn.classList.add('hide'); // Hide hint after showing it
+    });
+
+    nextBtn.addEventListener('click', () => {
+      currentQuizIndex++;
+      if (currentQuizIndex < currentQuestions.length) {
+        showQuestion();
+      } else {
+        showFinalResult();
+      }
+    });
+
+    function showFinalResult() {
+      quizInterface.classList.add('hide');
+      finalResultContainer.classList.remove('hide');
+      finalResultContainer.classList.add('animated');
+      scoreEl.innerText = score;
+      totalFinalEl.innerText = currentQuestions.length;
+    }
+
+    restartBtn.addEventListener('click', () => startQuiz(currentQuestions, currentResources, quizSheetName));
+    
+    backToMenuBtn.addEventListener('click', () => {
+      fetchSheetList();
+    });
+    
+    homeBtn.addEventListener('click', showMenu);
+
+    // Initial progress bar update for the first question
+    progressBar.style.width = '0%';
+
+  </script>
+</body>
+</html>
